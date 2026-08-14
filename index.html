@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identity Document Demo Generator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#eef3f8;
+ font-family:Arial,sans-serif;
+ color:#172033
+}
+
+.container{
+ max-width:900px;
+ margin:30px auto;
+ padding:15px
+}
+
+.card{
+ background:#fff;
+ border-radius:16px;
+ padding:25px;
+ box-shadow:0 8px 30px #00000012
+}
+
+h1{
+ margin-top:0;
+ color:#124c9c
+}
+
+.warning{
+ background:#fff2d8;
+ border:1px solid #e8c46b;
+ padding:14px;
+ border-radius:10px;
+ margin-bottom:20px;
+ font-size:14px
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px
+}
+
+.field label{
+ display:block;
+ font-weight:bold;
+ margin-bottom:6px
+}
+
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccd5e0;
+ border-radius:8px;
+ font-size:15px
+}
+
+textarea{
+ min-height:90px;
+ resize:vertical
+}
+
+.full{
+ grid-column:1/-1
+}
+
+button{
+ border:0;
+ padding:13px 18px;
+ border-radius:9px;
+ cursor:pointer;
+ font-weight:bold;
+ margin-top:20px
+}
+
+.generate{
+ background:#125bc0;
+ color:#fff
+}
+
+.clear{
+ background:#e8eef7;
+ color:#183d70;
+ margin-left:8px
+}
+
+@media(max-width:650px){
+ .grid{
+  grid-template-columns:1fr
+ }
+ .full{
+  grid-column:auto
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<h1>Identity Document — Demo Generator</h1>
+
+<div class="warning">
+<strong>DEMO / SAMPLE ONLY</strong><br>
+यह दस्तावेज़ किसी सरकारी पहचान-पत्र का विकल्प नहीं है।
+PDF में स्पष्ट “SAMPLE — NOT A GOVERNMENT DOCUMENT” watermark रहेगा।
+</div>
+
+<form id="form">
+
+<div class="grid">
+
+<div class="field">
+<label>Full Name</label>
+<input id="name" required placeholder="Enter full name">
+</div>
+
+<div class="field">
+<label>Date of Birth</label>
+<input id="dob" type="date" required>
+</div>
+
+<div class="field">
+<label>Gender</label>
+<select id="gender">
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="field">
+<label>Mobile Number</label>
+<input id="mobile" maxlength="10" inputmode="numeric">
+</div>
+
+<div class="field">
+<label>Demo ID Number</label>
+<input id="idnumber" placeholder="Example: DEMO-123456789">
+</div>
+
+<div class="field">
+<label>Reference Number</label>
+<input id="reference" placeholder="Reference number">
+</div>
+
+<div class="field full">
+<label>Address</label>
+<textarea id="address" required
+placeholder="Enter complete address"></textarea>
+</div>
+
+<div class="field">
+<label>City</label>
+<input id="city">
+</div>
+
+<div class="field">
+<label>State</label>
+<input id="state">
+</div>
+
+<div class="field">
+<label>PIN Code</label>
+<input id="pin" maxlength="6" inputmode="numeric">
+</div>
+
+<div class="field">
+<label>Issue Date</label>
+<input id="issued" type="date">
+</div>
+
+</div>
+
+<button type="submit" class="generate">
+Generate Demo PDF
+</button>
+
+<button type="button" class="clear" onclick="clearForm()">
+Clear
+</button>
+
+</form>
+
+</div>
+</div>
+
+
+<script>
+
+const {jsPDF}=window.jspdf;
+
+document.getElementById("form")
+.addEventListener("submit",function(e){
+
+e.preventDefault();
+
+generatePDF();
+
+});
+
+
+function value(id){
+
+return document.getElementById(id).value.trim();
+
+}
+
+
+function generatePDF(){
+
+const name=value("name");
+const dob=value("dob");
+const gender=value("gender");
+const mobile=value("mobile");
+const idnumber=value("idnumber");
+const reference=value("reference");
+const address=value("address");
+const city=value("city");
+const state=value("state");
+const pin=value("pin");
+const issued=value("issued");
+
+if(!name || !dob || !address){
+
+alert("Name, DOB aur Address fill karein.");
+
+return;
+
+}
+
+if(mobile && !/^[0-9]{10}$/.test(mobile)){
+
+alert("Mobile number 10 digit hona chahiye.");
+
+return;
+
+}
+
+if(pin && !/^[0-9]{6}$/.test(pin)){
+
+alert("PIN code 6 digit hona chahiye.");
+
+return;
+
+}
+
+
+const doc=new jsPDF({
+orientation:"landscape",
+unit:"mm",
+format:"a4"
+});
+
+
+const W=297;
+const H=210;
+
+
+/* PAGE BORDER */
+
+doc.setDrawColor(40,60,80);
+doc.setLineWidth(.6);
+doc.rect(10,10,W-20,H-20);
+
+
+/* HEADER */
+
+doc.setFillColor(20,85,160);
+doc.rect(10,10,W-20,30,"F");
+
+doc.setTextColor(255,255,255);
+doc.setFontSize(18);
+doc.setFont("helvetica","bold");
+
+doc.text(
+"IDENTITY INFORMATION — DEMO",
+W/2,
+25,
+{align:"center"}
+);
+
+
+/* WARNING */
+
+doc.setTextColor(180,30,30);
+doc.setFontSize(13);
+doc.setFont("helvetica","bold");
+
+doc.text(
+"SAMPLE / DEMO — NOT A GOVERNMENT DOCUMENT",
+W/2,
+50,
+{align:"center"}
+);
+
+
+/* PROFILE BOX */
+
+doc.setDrawColor(100);
+doc.rect(20,60,80,95);
+
+doc.setTextColor(80);
+doc.setFontSize(10);
+
+doc.text("PHOTO / PROFILE",60,73,{align:"center"});
+
+doc.setFontSize(8);
+doc.text(
+"Demo document",
+60,
+110,
+{align:"center"}
+);
+
+
+/* DETAILS */
+
+let x=115;
+let y=65;
+
+doc.setTextColor(25);
+doc.setFontSize(11);
+doc.setFont("helvetica","bold");
+
+doc.text("PERSONAL DETAILS",x,y);
+
+doc.setFont("helvetica","normal");
+doc.setFontSize(10);
+
+function row(label,text){
+
+y+=13;
+
+doc.setFont("helvetica","bold");
+doc.text(label,x,y);
+
+doc.setFont("helvetica","normal");
+
+let output=text || "Not provided";
+
+doc.text(output,x+38,y);
+
+}
+
+
+row("Name:",name);
+row("DOB:",dob);
+row("Gender:",gender);
+row("Mobile:",mobile ? "XXXXXX"+mobile.slice(-4) : "");
+row("Demo ID:",idnumber);
+row("Reference:",reference);
+row("Issue Date:",issued);
+
+
+/* ADDRESS */
+
+y+=17;
+
+doc.setFont("helvetica","bold");
+doc.text("ADDRESS",x,y);
+
+doc.setFont("helvetica","normal");
+
+const addressText=
+address+
+(city ? ", "+city : "")+
+(state ? ", "+state : "")+
+(pin ? " - "+pin : "");
+
+const lines=doc.splitTextToSize(
+addressText,
+150
+);
+
+doc.text(lines,x,y+9);
+
+
+/* WATERMARK */
+
+doc.saveGraphicsState();
+
+doc.setTextColor(210,210,210);
+doc.setFontSize(34);
+doc.setFont("helvetica","bold");
+
+doc.text(
+"SAMPLE",
+W/2,
+125,
+{
+align:"center",
+angle:20
+}
+);
+
+doc.restoreGraphicsState();
+
+
+/* FOOTER */
+
+doc.setFillColor(240,244,248);
+doc.rect(10,175,W-20,35,"F");
+
+doc.setTextColor(80);
+doc.setFontSize(9);
+
+doc.text(
+"This is a computer-generated DEMO document.",
+20,
+188
+);
+
+doc.text(
+"Not issued, certified or authenticated by any government authority.",
+20,
+197
+);
+
+doc.text(
+"Verification must be performed through the relevant official authority.",
+20,
+204
+);
+
+
+/* SECOND PAGE */
+
+doc.addPage();
+
+doc.setDrawColor(40,60,80);
+doc.rect(10,10,W-20,H-20);
+
+doc.setFillColor(20,85,160);
+doc.rect(10,10,W-20,30,"F");
+
+doc.setTextColor(255,255,255);
+doc.setFontSize(17);
+doc.setFont("helvetica","bold");
+
+doc.text(
+"ADDITIONAL INFORMATION — DEMO",
+W/2,
+25,
+{align:"center"}
+);
+
+
+doc.setTextColor(190,30,30);
+doc.setFontSize(13);
+
+doc.text(
+"SAMPLE / DEMO — NOT A GOVERNMENT DOCUMENT",
+W/2,
+50,
+{align:"center"}
+);
+
+
+doc.setTextColor(30);
+doc.setFontSize(11);
+
+doc.text(
+"Information provided by the user:",
+25,
+70
+);
+
+doc.setFont("helvetica","normal");
+doc.setFontSize(10);
+
+let infoY=85;
+
+const info=[
+["Name",name],
+["Date of Birth",dob],
+["Gender",gender],
+["Mobile",mobile],
+["Demo ID",idnumber],
+["Reference",reference],
+["Address",addressText]
+];
+
+info.forEach(item=>{
+
+doc.setFont("helvetica","bold");
+doc.text(item[0]+":",30,infoY);
+
+doc.setFont("helvetica","normal");
+
+const lines=doc.splitTextToSize(
+item[1] || "Not provided",
+210
+);
+
+doc.text(lines,70,infoY);
+
+infoY += Math.max(12,lines.length*5+5);
+
+});
+
+
+/* LARGE WATERMARK */
+
+doc.saveGraphicsState();
+
+doc.setTextColor(220,220,220);
+doc.setFontSize(38);
+doc.setFont("helvetica","bold");
+
+doc.text(
+"DEMO ONLY",
+W/2,
+145,
+{
+align:"center",
+angle:18
+}
+);
+
+doc.restoreGraphicsState();
+
+
+doc.setTextColor(80);
+doc.setFontSize(9);
+
+doc.text(
+"NOT VALID FOR IDENTIFICATION, KYC, TRAVEL, BANKING OR GOVERNMENT SERVICES.",
+W/2,
+185,
+{align:"center"}
+);
+
+doc.text(
+"Use the appropriate official authority for genuine identity documents.",
+W/2,
+193,
+{align:"center"}
+);
+
+
+/* SAVE */
+
+const safeName=name
+.replace(/[^a-z0-9]/gi,"_")
+.substring(0,40);
+
+doc.save(
+"DEMO_ID_"+safeName+".pdf"
+);
+
+}
+
+
+function clearForm(){
+
+document.getElementById("form").reset();
+
+}
+
+</script>
+
+</body>
+</html>
